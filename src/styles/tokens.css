@@ -1,16 +1,373 @@
-/* OWNER: UI/UX slice. Design tokens + base. Placeholder values from Prompt Fu. */
-:root {
-  --cream: #fff8ec;
-  --ink: #2b2350;
-  --orange: #ff8a3d;
-  --mint: #7fd8a6;
-  --lav: #a6a8e8;
-  --pink: #ff7aa8;
-  --font-body: 'Fredoka', system-ui, sans-serif;
-  --font-display: 'Titan One', 'Fredoka', system-ui, sans-serif;
+/* OWNER: UI/UX slice. Worry Bird design tokens + base element styles.
+   Prompt Fu family: cream page, deep-ink 3px outlines, flat fills, one hard "lip" under
+   anything you can press. Calmer than a fighting game: one accent colour per screen.
+
+   Text contrast (WCAG, all >= 4.5:1):
+     ink on cream 13.6 · ink on paper 14.2 · ink on orange 6.1 · ink on mint 8.4
+     ink on lav 6.4 · ink on yolk 11.2 · ink on mint-soft 12.2 · ink on lav-soft 12.0
+     ink on pink-soft 11.2 · ink on sand 12.0 · ink-soft on cream 6.6 · ink-soft on paper 6.8
+     ink-soft on sand 5.8 · placeholder on paper 5.4 · cream on ink 13.6 · still-ink on cream 7.3
+   Orange, mint, lav, pink are fills only: never text colours on cream. */
+
+@font-face {
+  font-family: 'Titan One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/titan-one-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-* { box-sizing: border-box; }
-html, body, #root { margin: 0; height: 100%; }
-body { background: var(--cream); color: var(--ink); font-family: var(--font-body); }
-.stage { min-height: 100%; display: grid; place-items: center; }
-.phone { width: 390px; height: 780px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+@font-face {
+  font-family: 'Titan One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/titan-one-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/fredoka-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/fredoka-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* colour: surfaces */
+  --cream: #fff8ec; /* page */
+  --paper: #fffdf8; /* inputs, cards, sheets */
+  --sand: #f3e9d6; /* desktop backdrop, quiet panels, nest floor */
+  --line: #e9dcc4; /* hairlines, dividers (decorative only) */
+
+  /* colour: ink */
+  --ink: #2b2350; /* text, outlines, lips */
+  --ink-soft: #5c5577; /* secondary text */
+  --ink-faint: #6b6488; /* placeholders */
+
+  /* colour: accents (fills only) */
+  --orange: #ff8a3d; /* primary action, picked egg lip */
+  --mint: #7fd8a6; /* calm / done / hatched-nothing */
+  --lav: #a6a8e8; /* the bird's world */
+  --pink: #ff7aa8; /* tiny moments only */
+  --yolk: #ffe08f; /* the belly, highlights */
+  --mint-soft: #d7f3e3;
+  --lav-soft: #e8e9fb;
+  --pink-soft: #ffd9e6;
+
+  /* colour: safety (bird.still, support sheet) */
+  --still: #d3d0c9;
+  --still-ink: #55515f;
+
+  /* colour: roles */
+  --bg: var(--cream);
+  --fg: var(--ink);
+  --focus: var(--ink);
+
+  /* type */
+  --font-body: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-display: 'Titan One', 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --fs-small: 17px; /* the floor: nothing smaller */
+  --fs-body: 18px;
+  --fs-lead: 22px;
+  --fs-title: 26px; /* Fredoka 600 */
+  --fs-display: 36px; /* Titan One */
+  --fs-hero: 56px; /* Titan One, "13 became 2" */
+  --lh-tight: 1.1;
+  --lh-body: 1.4;
+  --fw-body: 500;
+  --fw-strong: 600;
+
+  /* shape */
+  --stroke: 3px;
+  --stroke-thin: 2px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-phone: 44px;
+  --r-pill: 999px;
+
+  /* the lip: one hard offset shadow, no blur, ever */
+  --lip-h: 5px;
+  --lip: 0 var(--lip-h) 0 var(--ink);
+  --lip-lg: 0 8px 0 var(--ink);
+  --lip-pressed: 0 1px 0 var(--ink);
+
+  /* space (4px grid) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --gutter: 20px;
+
+  /* motion */
+  --dur-press: 90ms;
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+  --dur-gulp: 450ms; /* = GULP_MS in src/bird/geometry.ts */
+  --dur-cough: 900ms; /* = COUGH_MS */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* phone frame */
+  --phone-w: 390px;
+  --phone-h: 844px;
+
+  color-scheme: light;
+}
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--sand);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  letter-spacing: 0.005em;
+}
+.hero {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-hero);
+  line-height: 1;
+}
+h2,
+.title {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-strong);
+  line-height: 1.2;
+}
+.lead {
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-strong);
+}
+.muted {
+  color: var(--ink-soft);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- buttons ---------- */
+button {
+  font: inherit;
+  color: inherit;
+}
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 52px;
+  padding: 10px 22px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-strong);
+  line-height: 1.1;
+  text-decoration: none;
+  box-shadow: var(--lip);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-press) var(--ease-out);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(calc(var(--lip-h) - 1px));
+  box-shadow: var(--lip-pressed);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  border-color: var(--ink-soft);
+  color: var(--ink-soft);
+  background: var(--sand);
+  box-shadow: none;
+  transform: translateY(var(--lip-h));
+}
+.btn--primary {
+  background: var(--orange);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 20px;
+  letter-spacing: 0.01em;
+}
+.btn--calm {
+  background: var(--mint);
+}
+.btn--block {
+  width: 100%;
+}
+.btn--quiet {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-body);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.btn--quiet:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+/* ---------- inputs ---------- */
+.input,
+input[type='text'],
+input[type='time'],
+input:not([type]),
+textarea {
+  appearance: none;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  box-shadow: var(--lip);
+  user-select: text;
+  -webkit-user-select: text;
+}
+textarea {
+  resize: none;
+  line-height: var(--lh-body);
+}
+::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+.input:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- card ---------- */
+.card {
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-xl);
+  background: var(--paper);
+  box-shadow: var(--lip);
+  padding: var(--s-5);
+}
+
+/* ---------- stage + phone frame ---------- */
+.stage {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--s-5);
+  background: var(--sand);
+}
+.phone {
+  position: relative;
+  width: var(--phone-w);
+  height: min(var(--phone-h), calc(100dvh - 2 * var(--s-5) - 8px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--r-phone);
+  background: var(--cream);
+  box-shadow: var(--lip-lg);
+  padding: max(var(--s-5), env(safe-area-inset-top)) var(--gutter) max(var(--s-4), env(safe-area-inset-bottom));
+}
+@media (max-width: 430px) {
+  .stage {
+    padding: 0;
+    place-items: stretch;
+    background: var(--cream);
+  }
+  .phone {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
