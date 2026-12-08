@@ -11,9 +11,12 @@ type RequestStream = AsyncIterable<Uint8Array> & {
 };
 
 const BODY_LIMIT = 16 * 1024;
+/** A small, fast OpenAI model. Override with OPENAI_MODEL in .env.local. */
+export const DEFAULT_MODEL = 'gpt-5-mini';
 
 export function llmPlugin(): Plugin {
   let key = '';
+  let model = DEFAULT_MODEL;
   const middleware: Connect.NextHandleFunction = async (incoming, res, next) => {
     const req = incoming as typeof incoming & RequestStream;
     if (req.url?.split('?')[0] !== '/api/llm') return next();
@@ -46,19 +49,24 @@ export function llmPlugin(): Plugin {
     if (scraps.some(s => classify(s) !== 'none')) return send(422, { error: 'safety' });
 
     try {
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
         signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
-          model: 'claude-haiku-5-5', max_tokens: 400, system: CLUSTER_PROMPT,
-          messages: [{ role: 'user', content: JSON.stringify(scraps.map((text, i) => ({ id: i + 1, text }))) }],
+          model,
+          max_completion_tokens: 400,
+          response_format: { type: 'json_object' },
+          store: false,
+          messages: [
+            { role: 'system', content: CLUSTER_PROMPT },
+            { role: 'user', content: JSON.stringify(scraps.map((text, i) => ({ id: i + 1, text }))) },
+          ],
         }),
       });
       if (!response.ok) return send(502, { error: 'upstream' });
-      const message = await response.json();
-      const text = message.content.filter((part: { type: string }) => part.type === 'text')
-        .map((part: { text: string }) => part.text).join('');
+      const completion = await response.json();
+      const text: string = completion.choices?.[0]?.message?.content ?? '';
       return send(200, { text });
     } catch (error) {
       const timeout = error instanceof Error && error.name === 'TimeoutError';
@@ -68,7 +76,10 @@ export function llmPlugin(): Plugin {
   return {
     name: 'worry-bird-llm',
     configResolved(config) {
-      key = loadEnv(config.mode, config.root, 'ANTHROPIC_API_KEY').ANTHROPIC_API_KEY ?? '';
+      // Server-side only: loadEnv with an explicit prefix never exposes these to the browser bundle.
+      const env = loadEnv(config.mode, config.root, 'OPENAI_');
+      key = env.OPENAI_API_KEY ?? '';
+      model = env.OPENAI_MODEL || DEFAULT_MODEL;
     },
     configureServer(server) { server.middlewares.use(middleware); },
     configurePreviewServer(server) { server.middlewares.use(middleware); },

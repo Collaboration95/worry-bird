@@ -34,7 +34,7 @@ Worry Bird never diagnoses and is not therapy.
 
 **Phone-first web app.** Built with Vite, React, TypeScript and plain CSS (no UI kits). Installing to the home screen opens straight to the three-word input (`/?flick=1`); on a laptop or projector, the app renders inside a centred phone frame.
 
-**Safety before AI.** `src/safety.ts` runs locally on every text input first. Only evening clustering calls `POST /api/llm`, served by a Vite dev-server plugin (`server/llmPlugin.ts`) that keeps `ANTHROPIC_API_KEY` on the server.
+**Safety before AI.** `src/safety.ts` runs locally on every text input first. Only evening clustering calls `POST /api/llm`, served by a Vite dev-server plugin (`server/llmPlugin.ts`) that keeps `OPENAI_API_KEY` on the server and calls a small OpenAI model with JSON output.
 
 **Scripted fallback by default.** `src/llm.ts` validates JSON output and falls back to `src/demo.ts` on any error, 6-second timeout, missing key (`503`), or `?demo=1`. Inline SVG bird poses live in `src/bird/Bird.tsx`.
 
@@ -73,7 +73,7 @@ npm run dev
 
 Open **http://127.0.0.1:5182**. With no key, the app runs in scripted demo mode automatically (`?demo=1` forces scripted mode; `?clean=1` hides the corner `demo` tag for filming).
 
-For live evening clustering, copy `.env.example` to `.env.local` and set `ANTHROPIC_API_KEY=` (server-side only; never sent to the browser).
+For live evening clustering, copy `.env.example` to `.env.local` and set `OPENAI_API_KEY=` (server-side only; never sent to the browser). `OPENAI_MODEL=` optionally overrides the default small model.
 
 ```sh
 npm run build   # type-check and production build

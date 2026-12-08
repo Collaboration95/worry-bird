@@ -6,13 +6,13 @@ import { llmPlugin } from '../server/llmPlugin.ts';
 test('proxy contract with a synthetic key and intercepted upstream', async t => {
   const plugin = llmPlugin();
   const key = 'synthetic-proxy-test';
-  const previous = process.env.ANTHROPIC_API_KEY;
+  const previous = process.env.OPENAI_API_KEY;
   try {
-    process.env.ANTHROPIC_API_KEY = key;
+    process.env.OPENAI_API_KEY = key;
     plugin.configResolved({ root: process.cwd(), mode: 'test' });
   } finally {
-    if (previous === undefined) delete process.env.ANTHROPIC_API_KEY;
-    else process.env.ANTHROPIC_API_KEY = previous;
+    if (previous === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = previous;
   }
   let handler;
   plugin.configureServer({ middlewares: { use: fn => { handler = fn; } } });
@@ -23,7 +23,7 @@ test('proxy contract with a synthetic key and intercepted upstream', async t => 
   t.after(() => new Promise(resolve => server.close(resolve)));
   const clientFetch = globalThis.fetch;
   const upstream = t.mock.method(globalThis, 'fetch', async () => Response.json({
-    content: [{ type: 'text', text: '{"eggs":[]}' }],
+    choices: [{ message: { content: '{"eggs":[]}' } }],
   }));
   const url = `http://127.0.0.1:${server.address().port}/api/llm`;
   const post = body => clientFetch(url, {
@@ -49,12 +49,14 @@ test('proxy contract with a synthetic key and intercepted upstream', async t => 
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { text: '{"eggs":[]}' });
     const [target, init] = upstream.mock.calls[0].arguments;
-    assert.equal(target, 'https://api.anthropic.com/v1/messages');
-    assert.equal(init.headers['x-api-key'], key);
-    assert.equal(init.headers['anthropic-version'], '2023-06-01');
+    assert.equal(target, 'https://api.openai.com/v1/chat/completions');
+    assert.equal(init.headers.authorization, `Bearer ${key}`);
     const body = JSON.parse(init.body);
-    assert.equal(body.model, 'claude-haiku-5-5');
-    assert.equal(body.max_tokens, 400);
-    assert.deepEqual(JSON.parse(body.messages[0].content), [{ id: 1, text: 'paper' }, { id: 2, text: 'dad upset' }]);
+    assert.equal(body.model, 'gpt-5-mini');
+    assert.equal(body.max_completion_tokens, 400);
+    assert.equal(body.store, false);
+    assert.deepEqual(body.response_format, { type: 'json_object' });
+    assert.equal(body.messages[0].role, 'system');
+    assert.deepEqual(JSON.parse(body.messages[1].content), [{ id: 1, text: 'paper' }, { id: 2, text: 'dad upset' }]);
   });
 });
