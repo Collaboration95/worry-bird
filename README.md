@@ -55,7 +55,7 @@ server/
 Three steps are adapted from published research (none of these studies tested Worry Bird with Singapore students):
 
 - **Worry postponement** (adapted from Borkovec et al. 1983; McGowan & Behar 2013; Dippel, Brosschot, & Verkuil 2024): A review of seven randomized trials (*N* = 999, majority women; 1 week to 1 month, long-term follow-up lacking) found small reductions in daily worry duration (*d* = 0.313) and frequency (*d* = 0.189) compared with recording worries.
-- **Outcome check** (adapted from LaFreniere & Newman 2020): In a small study of 29 adults with GAD (worries recorded over 10 days, outcomes over 30 days), 91.4% of recorded worry predictions did not occur during follow-up.
+- **Outcome check** (adapted from LaFreniere & Newman 2020): In a small study of 29 people with GAD (worries recorded over 10 days, outcomes over 30 days), 91.4% of recorded worry predictions did not occur during follow-up.
 - **Self-distancing** (adapted from Kross et al. 2014, optional Flipside): Across seven studies (*N* = 585, adolescents and adults, not specifically Singapore youth), using one's name or non-first-person pronouns supported psychological distance during self-reflection.
 
 The personal "Did it hatch?" tally is a reflection aid, not a validated score.
