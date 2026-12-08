@@ -6,7 +6,7 @@ export function isDemoForced(): boolean {
 }
 
 export async function clusterWorries(scraps: Scrap[]): Promise<ClusterResult> {
-  const mum = scraps.filter((s) => /mum|let|fail|good|blank|oversleep|sneeze/i.test(s.text));
+  const mum = scraps.filter((s) => /mum|let|fail|good|blank|oversleep/i.test(s.text));
   const rest = scraps.filter((s) => !mum.includes(s));
   return {
     source: 'demo',
