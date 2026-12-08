@@ -1,0 +1,16 @@
+/* OWNER: UI/UX slice. Design tokens + base. Placeholder values from Prompt Fu. */
+:root {
+  --cream: #fff8ec;
+  --ink: #2b2350;
+  --orange: #ff8a3d;
+  --mint: #7fd8a6;
+  --lav: #a6a8e8;
+  --pink: #ff7aa8;
+  --font-body: 'Fredoka', system-ui, sans-serif;
+  --font-display: 'Titan One', 'Fredoka', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body { background: var(--cream); color: var(--ink); font-family: var(--font-body); }
+.stage { min-height: 100%; display: grid; place-items: center; }
+.phone { width: 390px; height: 780px; display: flex; flex-direction: column; align-items: center; justify-content: center; }

@@ -1,6 +1,9 @@
-.DS_Store
-node_modules/
-dist/
+node_modules
+dist
 .env.local
 .env*.local
-test-results/
+shots/*.png
+!shots/.gitkeep
+.DS_Store
+*.log
+media/frames

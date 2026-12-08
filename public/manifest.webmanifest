@@ -1,0 +1,8 @@
+{
+  "name": "Worry Bird",
+  "short_name": "Worry Bird",
+  "start_url": "/?flick=1",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#fff8ec"
+}
