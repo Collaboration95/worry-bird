@@ -382,10 +382,12 @@ async function run() {
 
       // 06-eggs
       currentStep = '06-eggs';
-      await requireTestId(page, 'cough-done', '06-eggs');
-      const egg0 = await requireTestId(page, 'egg-0', '06-eggs');
+      const coughDone = await requireTestId(page, 'cough-done', '06-eggs');
       const shot06 = await saveShot(page, '06-eggs');
       record('06-eggs', shot06, 'OK');
+      await coughDone.click();
+      await requireTestId(page, 'eggs-next', '06-eggs');
+      const egg0 = await requireTestId(page, 'egg-0', '06-eggs');
 
       // 07-fix (best-effort on 'oversleep' scrap chip)
       currentStep = '07-fix';
