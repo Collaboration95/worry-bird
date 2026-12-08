@@ -1,0 +1,205 @@
+/* OWNER: UI/UX slice. Eggs: fresh / parked / picked / cracked.
+   Size with --egg-w on the egg (or any parent). Labels wrap; 22 chars fit at 17px. */
+
+.egg {
+  --egg-w: 156px;
+  --egg-fill: var(--paper, #fffdf8);
+  --egg-speck: #cfd0f5;
+  --egg-lip: var(--ink, #2b2350);
+  --nest: #e2b27c;
+  --nest-weave: #b98149;
+
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0 0 var(--lip-h, 5px);
+  border: 0;
+  background: none;
+  color: var(--ink, #2b2350);
+  font: inherit;
+  text-align: center;
+  vertical-align: top;
+  -webkit-tap-highlight-color: transparent;
+}
+button.egg {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.egg__shell {
+  position: relative;
+  width: var(--egg-w);
+  aspect-ratio: 0.8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 22% 13% 12%;
+  border: var(--stroke, 3px) solid var(--ink, #2b2350);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--egg-fill);
+  box-shadow: 0 var(--lip-h, 5px) 0 var(--egg-lip);
+  transition:
+    transform var(--dur, 240ms) var(--ease-pop, ease),
+    box-shadow var(--dur, 240ms) var(--ease-pop, ease);
+}
+.egg__speckles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--egg-speck);
+  pointer-events: none;
+}
+
+.egg__label {
+  position: relative;
+  max-width: 100%;
+  font-family: var(--font-body);
+  font-size: var(--fs-small, 17px);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.egg__count {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+.egg__x {
+  font-size: 0.8em;
+  margin-right: 1px;
+}
+.egg__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* press + focus (buttons only) */
+button.egg:active .egg__shell {
+  transform: translateY(calc(var(--lip-h, 5px) - 1px));
+  box-shadow: 0 1px 0 var(--egg-lip);
+  transition-duration: var(--dur-press, 90ms);
+}
+button.egg:focus-visible {
+  outline: none;
+}
+button.egg:focus-visible .egg__shell,
+button.egg.egg--cracked:focus-visible .egg__cracked {
+  outline: 3px solid var(--focus, #2b2350);
+  outline-offset: 4px;
+}
+
+/* picked: lifted, orange lip */
+.egg--picked {
+  --egg-lip: var(--orange, #ff8a3d);
+}
+.egg--picked .egg__shell {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 0 var(--egg-lip);
+}
+button.egg--picked:active .egg__shell {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--egg-lip);
+}
+
+/* parked: lying on its side in a nest */
+.egg--parked {
+  --egg-w: 180px;
+  padding: 0 0 22px;
+}
+.egg--parked .egg__shell {
+  aspect-ratio: 1.4;
+  padding: 8% 14% 26%;
+  border-radius: 60% 40% 40% 60% / 50% 50% 50% 50%;
+  box-shadow: none;
+}
+.egg--parked .egg__count {
+  font-size: 20px;
+}
+.egg__nest {
+  position: absolute;
+  left: calc(var(--egg-w) * -0.1);
+  bottom: 0;
+  width: calc(var(--egg-w) * 1.2);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.egg__nest-bowl {
+  fill: var(--nest);
+  stroke: var(--ink, #2b2350);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.egg__nest-weave,
+.egg__nest-twigs {
+  fill: none;
+  stroke: var(--nest-weave);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.egg__nest-twigs {
+  stroke: var(--ink, #2b2350);
+}
+
+/* cracked: two shell halves, nothing inside */
+.egg--cracked {
+  gap: 4px;
+}
+.egg__cracked {
+  width: var(--egg-w);
+  height: auto;
+  overflow: visible;
+  border-radius: 24px;
+}
+.egg__ground {
+  fill: var(--sand, #f3e9d6);
+}
+.egg__shell-out {
+  fill: var(--egg-fill);
+  stroke: var(--ink, #2b2350);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.egg__shell-in {
+  fill: var(--sand, #f3e9d6);
+}
+.egg__shell-line {
+  fill: none;
+  stroke: var(--ink, #2b2350);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.egg__speck {
+  fill: var(--egg-speck);
+}
+.egg__crumb {
+  fill: var(--egg-fill);
+  stroke: var(--ink, #2b2350);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.egg__under {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(var(--egg-w) * 1.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg__shell {
+    transition: none;
+  }
+}
