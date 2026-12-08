@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bird } from '../bird/Bird';
 import { Egg } from '../components/Egg';
-import { clusterWorries } from '../llm';
+import { groupScraps } from '../grouping';
 import { DEMO_STREAK_LABEL } from '../demo';
 import { demoEggs } from './shared';
 import type { Props } from './shared';
@@ -11,7 +11,7 @@ export function Cough({ state, patch }: Props) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let live = true;
-    clusterWorries(state.scraps).then((result) => {
+    groupScraps(state.scraps, Boolean((state as { aiOptIn?: boolean }).aiOptIn)).then((result) => {
       if (live) {
         setEggs(demoEggs(result.eggs, state.scraps, DEMO_STREAK_LABEL));
         setReady(true);
