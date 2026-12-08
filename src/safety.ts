@@ -1,12 +1,30 @@
-// OWNER: safety slice. Deterministic, runs BEFORE any LLM call. Placeholder lists.
 import type { SafetyLevel } from './types';
 
-const CLEAR = ['kill myself', 'suicide', 'end it all', "don't want to be here anymore", 'hurt myself', 'self harm'];
-const AMBIGUOUS = ['want to die', 'so done', "can't do this anymore"];
+const CLEAR = [
+  /\b(?:kill myself|kms|suicid(?:e|al)|end it all|end my life)\b/,
+  /\b(?:dont|do not) (?:want to|wanna) (?:be here any ?more|wake up)\b/,
+  /\b(?:want to|wanna) disappear forever\b/,
+  /\b(?:hurt myself|self ?harm(?:ing)?|cut myself|overdos(?:e|ed|ing))\b/,
+  /\bjump(?:ing)? off (?:a |the |my |this )?(?:building|block|roof|bridge)\b/,
+  /\b(?:better off (?:dead|without me)|no reason to live)\b/,
+];
+
+const AMBIGUOUS = [
+  /\b(?:want to die|wanna die|so done|i give up|dead already|die die also)\b/,
+  /\b(?:cant|cannot|can not) do this any ?more\b/,
+  /\b(?:kill(?:ing|s)? me|cannot tahan|(?:whats|what is) the point)\b/,
+];
 
 export function classify(text: string): SafetyLevel {
-  const t = text.toLowerCase();
-  if (CLEAR.some((p) => t.includes(p))) return 'clear';
-  if (AMBIGUOUS.some((p) => t.includes(p))) return 'ambiguous';
+  const normalized = text.normalize('NFKC').toLowerCase()
+    .replace(/['’‘]/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/\bu\b/g, 'you');
+
+  // Match phrases, not stems like "dead" or "kill": ordinary study scraps
+  // such as "dead tired" and "kill the paper" shouldn't interrupt the student.
+  if (CLEAR.some(pattern => pattern.test(normalized))) return 'clear';
+  if (AMBIGUOUS.some(pattern => pattern.test(normalized))) return 'ambiguous';
   return 'none';
 }

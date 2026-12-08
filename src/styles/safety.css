@@ -1,0 +1,79 @@
+.safety-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(100%, 430px);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #f5f4ee;
+  color: #2b3040;
+  font: 500 1rem/1.4 var(--font-body, system-ui, sans-serif);
+}
+.safety-dialog::backdrop { background: #ddddd6; }
+.safety-dialog *, .safety-dialog { animation: none !important; transition: none !important; }
+.safety-content {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: max(22px, env(safe-area-inset-top)) 22px max(22px, env(safe-area-inset-bottom));
+  gap: 16px;
+}
+.safety-bird { align-self: center; filter: grayscale(1); line-height: 0; }
+.safety-content h1 {
+  margin: 0 0 4px;
+  text-align: center;
+  color: inherit;
+  font: 650 1.65rem/1.18 var(--font-body, system-ui, sans-serif);
+}
+.safety-links { display: grid; gap: 10px; }
+.safety-choices { display: flex; gap: 8px; }
+.safety-choices button { flex: 1; }
+.safety-links a, .safety-choices button, .safety-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px;
+  border: 2.5px solid #343945;
+  border-radius: 12px;
+  background: #fffefa;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.safety-links .safety-emergency { background: #343945; color: white; font-weight: 650; }
+.safety-links .safety-secondary, .safety-back {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.safety-back { align-self: center; padding-inline: 24px; }
+.safety-note { margin: 0; text-align: center; }
+.safety-talk {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  color: var(--ink, #2b2350);
+  font: inherit;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.safety-dialog :is(a,button):focus-visible, .safety-talk:focus-visible {
+  outline: 3px solid #14599a;
+  outline-offset: 2px;
+}
+@media (min-width: 431px) {
+  .safety-dialog { max-height: min(780px, 100dvh); border: 2.5px solid #343945; border-radius: 20px; }
+}
