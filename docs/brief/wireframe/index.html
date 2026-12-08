@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worry Bird — Wireframe</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23F2B705'/></svg>">
+<style>
+:root {
+  --page:#F3EFE7; --screen:#FBF9F4; --surface:#F2EDE2; --ink:#1F1E1B; --muted:#57534A; --line:#DFD9CC;
+  --yolk:#F2B705; --yolk-soft:#FDF3CE; --still-bg:#F4F3F0;
+  --font: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--page); color: var(--ink); font-family: var(--font); display: grid; place-items: center; padding: 16px; -webkit-font-smoothing: antialiased; }
+.phone { width: min(390px, 100vw - 24px); height: min(780px, 100dvh - 32px); background: var(--screen); border: 1.5px solid #DCD6C8; border-radius: 36px; display: flex; flex-direction: column; overflow: hidden; position: relative; user-select: none; transition: background-color .3s ease; }
+.phone.is-still { background: var(--still-bg); }
+.viewport { flex: 1; position: relative; overflow: hidden; }
+.screen { position: absolute; inset: 0; padding: 26px 24px 12px; display: flex; flex-direction: column; align-items: center; opacity: 0; pointer-events: none; transition: opacity .24s ease; }
+.screen.active { opacity: 1; pointer-events: auto; }
+.label { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; margin: 0; text-align: center; }
+
+button, a.btn { font: inherit; color: var(--ink); cursor: pointer; border-radius: 14px; border: 1.5px solid var(--line); background: var(--screen); padding: 11px 18px; font-size: 15px; font-weight: 600; text-decoration: none; transition: transform .12s ease, background-color .15s ease, border-color .15s ease; }
+button:hover, a.btn:hover { background: var(--surface); }
+button:active, a.btn:active { transform: scale(.97); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.btn-primary { background: var(--yolk); border-color: var(--yolk); color: var(--ink); }
+.btn-primary:hover { background: #E3AA00; border-color: #E3AA00; }
+.btn-row { display: flex; gap: 10px; }
+.tiny-link { border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.tiny-link:hover { background: transparent; color: var(--ink); }
+
+.flick-form { width: 100%; display: flex; gap: 8px; align-items: center; background: #FFF; border: 1.5px solid var(--line); border-radius: 16px; padding: 6px 6px 6px 14px; }
+.flick-form input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); min-width: 0; }
+.flick-form input::placeholder { color: #68635A; }
+.flick-form input:focus-visible { outline: none; }
+.flick-form:focus-within { border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 1px; }
+.flick-form button { padding: 8px 15px; border-radius: 11px; font-size: 14px; }
+
+/* Mascot SVG & poses */
+.bird-wrap { position: relative; display: grid; place-items: center; }
+.bird-btn { border: 0; background: transparent; padding: 0; border-radius: 20px; display: grid; place-items: center; }
+.bird-btn:hover { background: transparent; }
+.bird { width: 196px; height: 176px; overflow: visible; }
+.bird.sm { width: 136px; height: 122px; }
+.b-shadow { transform-origin: 100px 160px; transition: transform .4s ease; }
+.b-body { transform-origin: 100px 106px; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.b-torso { transform-origin: 100px 104px; transition: transform .45s cubic-bezier(.34,1.56,.64,1), fill .3s ease; }
+.b-belly { transform-origin: 102px 116px; transition: transform .45s cubic-bezier(.34,1.56,.64,1), fill .35s ease; }
+.b-wing { transform-origin: 70px 102px; transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+.b-tail { transform-origin: 58px 108px; transition: transform .4s ease; }
+.b-tuft { transform-origin: 98px 58px; transition: transform .25s ease; }
+.b-beak-top { transform-origin: 104px 88px; } .b-beak-bot { transform-origin: 104px 91px; }
+.b-leg-l { transform-origin: 91px 140px; } .b-leg-r { transform-origin: 111px 140px; }
+.b-eyes-cough, .b-eyes-happy, .b-eyes-still, .b-sweat, .b-puff { opacity: 0; transition: opacity .18s ease; }
+
+.bird.pose-empty .b-torso { transform: scale(.92, .99); }
+.bird.pose-empty .b-belly { transform: scale(.76); fill: #F9F4E8; }
+.bird.pose-gulp .b-torso { transform: scale(1.09, 1.04) translateY(2px); }
+.bird.pose-gulp .b-belly { transform: scale(1.24, 1.18) translateY(2px); fill: #F9E4A0; }
+.bird.pose-gulp .b-wing { transform: translate(-4px, 2px) rotate(6deg); }
+.bird.pose-gulp .b-tail { transform: translateX(-4px); }
+.bird.pose-full .b-torso { transform: scale(1.28, 1.13) translateY(5px); }
+.bird.pose-full .b-belly { transform: scale(1.56, 1.38) translateY(5px); fill: #F6D775; }
+.bird.pose-full .b-wing { transform: translate(-12px, 5px) rotate(14deg); }
+.bird.pose-full .b-tail { transform: translateX(-11px) rotate(-6deg); }
+.bird.pose-full .b-shadow { transform: scaleX(1.32); }
+.bird.pose-full .b-tuft { transform: rotate(-14deg); }
+.bird.pose-full .b-sweat { opacity: 1; }
+.bird.is-gulping .b-body { animation: gulpBody .62s ease; }
+.bird.is-gulping .b-beak-top { animation: beakTop .56s ease; }
+.bird.is-gulping .b-beak-bot { animation: beakBot .56s ease; }
+.bird.is-gulping .b-wing { animation: wingFlap .52s ease; }
+.bird.is-gulping .b-tuft { animation: tuftPerk .52s ease; }
+.bird.is-coughing .b-body { animation: coughBody .72s ease; }
+.bird.is-coughing .b-beak-top { animation: beakWideTop .68s ease; }
+.bird.is-coughing .b-beak-bot { animation: beakWideBot .68s ease; }
+.bird.is-coughing .b-wing { animation: wingFlap .62s ease; }
+.bird.is-coughing .b-eyes-open, .bird.is-coughing .b-brows { opacity: 0; }
+.bird.is-coughing .b-eyes-cough, .bird.is-coughing .b-puff { opacity: 1; }
+.bird.pose-proud .b-torso { transform: scale(.95, 1.01); }
+.bird.pose-proud .b-belly { transform: scale(.82); }
+.bird.pose-proud .b-eyes-open, .bird.pose-proud .b-brows { opacity: 0; }
+.bird.pose-proud .b-eyes-happy { opacity: 1; }
+.bird.pose-proud .b-body { animation: strutBody .74s ease-in-out infinite; }
+.bird.pose-proud .b-leg-l { animation: strutL .74s ease-in-out infinite; }
+.bird.pose-proud .b-leg-r { animation: strutR .74s ease-in-out infinite; }
+.bird.pose-proud .b-wing { transform: translate(2px, -3px) rotate(-22deg); }
+.bird.pose-proud .b-tuft { transform: rotate(10deg); }
+.bird.pose-still .b-torso { fill: #C2BFB8; stroke: #57544E; transform: scale(.96); }
+.bird.pose-still .b-belly { fill: #D1CEC8; transform: scale(.84); }
+.bird.pose-still .b-wing, .bird.pose-still .b-tail { fill: #B0ADA6; stroke: #57544E; }
+.bird.pose-still .b-beak-top, .bird.pose-still .b-beak-bot { fill: #9D9A93; stroke: #57544E; }
+.bird.pose-still .b-cheek, .bird.pose-still .b-eyes-open, .bird.pose-still .b-brows { opacity: 0; }
+.bird.pose-still .b-eyes-still { opacity: 1; }
+.bird.pose-still .b-leg-l, .bird.pose-still .b-leg-r, .bird.pose-still .b-tuft { stroke: #57544E; }
+@keyframes gulpBody { 0%,100% { transform: scale(1); } 26% { transform: translateY(-5px) scale(.95,1.06); } 58% { transform: translateY(5px) scale(1.12,.9); } }
+@keyframes coughBody { 0%,100% { transform: none; } 34% { transform: translate(8px,7px) rotate(13deg) scale(1.07,.91); } 68% { transform: translate(-4px,-3px) rotate(-4deg); } }
+@keyframes beakTop { 0%,100% { transform: rotate(0); } 36% { transform: rotate(-24deg); } }
+@keyframes beakBot { 0%,100% { transform: rotate(0); } 36% { transform: rotate(28deg); } }
+@keyframes beakWideTop { 0%,100% { transform: rotate(0); } 38% { transform: rotate(-30deg); } }
+@keyframes beakWideBot { 0%,100% { transform: rotate(0); } 38% { transform: rotate(34deg); } }
+@keyframes wingFlap { 0%,100% { transform: rotate(0); } 40% { transform: rotate(-24deg); } }
+@keyframes tuftPerk { 0%,100% { transform: rotate(0); } 40% { transform: rotate(20deg); } }
+@keyframes strutBody { 0%,100% { transform: translateY(0) rotate(-3.5deg); } 50% { transform: translateY(-7px) rotate(3.5deg); } }
+@keyframes strutL { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+@keyframes strutR { 0%,100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+
+/* Screen 1 & 2 */
+.s1, .s2 { justify-content: space-between; padding-top: 24px; }
+.top-row { width: 100%; min-height: 28px; display: flex; justify-content: flex-end; align-items: center; }
+.counter { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); transition: transform .24s cubic-bezier(.34,1.56,.64,1), color .2s ease; }
+.counter.bump { transform: scale(1.28); color: var(--ink); }
+.scrap-fly { position: absolute; left: 58%; top: 44%; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #FFF; border: 1.5px solid var(--ink); opacity: 0; pointer-events: none; white-space: nowrap; }
+.scrap-fly.go { animation: flyIn .65s cubic-bezier(.2,.8,.3,1) forwards; }
+@keyframes flyIn { 0% { opacity: 0; transform: translate(38px, 128px) rotate(14deg) scale(1); } 22% { opacity: 1; } 78% { opacity: 1; transform: translate(10px, 2px) rotate(-6deg) scale(.82); } 100% { opacity: 0; transform: translate(-8px, 0) rotate(-14deg) scale(.18); } }
+
+/* Screen 3: Worry Time curtain stage (flat solid yolk, zero gradients) */
+.s3 { justify-content: center; gap: 20px; }
+.stage { width: 100%; height: 274px; position: relative; border-radius: 22px; overflow: hidden; background: var(--surface); border: 1.5px solid var(--line); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.stage-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; background: #E6DFD0; border-top: 1.5px solid var(--line); }
+.stage-rod { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--ink); z-index: 4; }
+.curtain { position: absolute; top: 5px; bottom: 0; width: 51%; z-index: 3; background: var(--yolk); border-bottom: 2px solid var(--ink); transition: transform .95s cubic-bezier(.25,.9,.3,1); }
+.curtain::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1.5px; background: #D9A200; }
+.curtain.left { left: 0; border-right: 1.5px solid var(--ink); } .curtain.left::after { right: 24px; }
+.curtain.right { right: 0; border-left: 1.5px solid var(--ink); } .curtain.right::after { left: 24px; }
+.stage.open .curtain.left { transform: translateX(-80%); } .stage.open .curtain.right { transform: translateX(80%); }
+.stage.snoozed .curtain.left { transform: translateX(-28%); } .stage.snoozed .curtain.right { transform: translateX(28%); }
+.snooze-note { font-size: 13px; color: var(--muted); min-height: 18px; margin: -8px 0 0; }
+
+/* Screen 4: Cough-up into 2 editable eggs */
+.s4 { justify-content: flex-start; gap: 10px; padding-top: 22px; }
+.cough-arena { position: relative; width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.scrap-dot { position: absolute; top: 0; left: 50%; padding: 4px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; background: #FFF; border: 1.5px solid var(--ink); white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, -18px) scale(.25); transition: transform .52s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
+.eggs-stack { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.egg-item { position: relative; width: 246px; min-height: 100px; border-radius: 50% 50% 48% 52% / 60% 60% 40% 40%; background: var(--yolk-soft); border: 2px solid var(--ink); display: flex; align-items: center; justify-content: center; transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .32s ease; }
+.egg-item.hidden { opacity: 0; transform: scale(.42); pointer-events: none; }
+.egg-pick { width: 100%; min-height: 96px; padding: 18px 46px 16px 26px; border: 0; border-radius: inherit; background: transparent; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; }
+.egg-pick:hover { background: transparent; }
+.egg-edit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); display: grid; place-items: center; }
+.egg-edit:hover { background: rgba(31,30,27,.07); color: var(--ink); }
+.egg-input { width: 170px; font: inherit; font-size: 15px; font-weight: 700; text-align: center; border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; color: var(--ink); padding: 4px 2px; }
+
+/* Screen 5: One move tomorrow + nest */
+.s5 { justify-content: center; gap: 38px; padding-top: 24px; }
+.move-card { width: 100%; background: #FFF; border: 1.5px solid var(--line); border-radius: 22px; padding: 20px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 16px; transition: border-color .2s ease, background-color .2s ease; }
+.move-card.drop-over { border-color: var(--ink); background: var(--yolk-soft); }
+.egg-pill { width: 214px; min-height: 82px; padding: 14px 22px; border-radius: 50% 50% 48% 52% / 60% 60% 40% 40%; background: var(--yolk-soft); border: 2px solid var(--ink); font-size: 15px; font-weight: 700; color: var(--ink); cursor: grab; }
+.egg-pill:hover { background: #FCEBBE; }
+.egg-pill:active { cursor: grabbing; }
+.move-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--screen); font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); }
+.move-input:focus { border-color: var(--ink); }
+.nest-zone { position: relative; width: 100%; height: 156px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.egg-pill.rolled { width: 196px; min-height: 76px; padding: 10px 18px; font-size: 14px; background: var(--surface); border-color: var(--muted); margin-bottom: -44px; z-index: 2; transform: rotate(-4deg); }
+.egg-pill.rolled:hover { background: #EAE4D7; }
+.egg-pill.rolled.rolling { animation: rollNest .65s cubic-bezier(.22,1,.36,1); }
+@keyframes rollNest { 0% { transform: translate(-24px, -96px) rotate(-24deg); opacity: .7; } 75% { transform: translate(5px, 4px) rotate(4deg); opacity: 1; } 100% { transform: rotate(-4deg); } }
+.nest-svg { width: 244px; height: 84px; position: relative; z-index: 3; pointer-events: none; }
+
+/* Screen 6: Next day payoff (clean SVG cracked egg + strutting bird) */
+.s6 { justify-content: space-between; padding-top: 24px; }
+.crack-stage { position: relative; width: 100%; min-height: 266px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+.crack-egg { position: relative; width: 236px; height: 112px; padding: 0; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; }
+.crack-egg:hover { background: transparent; }
+.crack-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.shell-whole { transition: opacity .12s ease; }
+.shell-top, .shell-bot { opacity: 0; transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .38s ease; transform-origin: 118px 56px; }
+.crack-egg.cracked .shell-whole { opacity: 0; }
+.crack-egg.cracked .shell-top { transform: translate(-8px, -24px) rotate(-10deg); opacity: .4; }
+.crack-egg.cracked .shell-bot { transform: translate(8px, 6px) rotate(6deg); opacity: .4; }
+.egg-text { position: relative; z-index: 2; font-size: 16px; font-weight: 700; color: var(--ink); padding: 0 24px; transition: opacity .22s ease; }
+.crack-egg.cracked .egg-text { opacity: 0; }
+.tally-card { width: 100%; background: var(--yolk-soft); border: 1.5px solid var(--ink); border-radius: 18px; padding: 16px 20px; text-align: center; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .38s ease, transform .38s cubic-bezier(.22,1,.36,1); }
+.tally-card.show { opacity: 1; transform: none; pointer-events: auto; }
+.tally-big { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+
+/* Screen 7: Safety still & persistent footer */
+.s7 { justify-content: space-between; padding: 20px 24px 24px; gap: 12px; }
+.s7-top { width: 100%; display: flex; justify-content: flex-start; }
+.still-copy { font-size: 17px; font-weight: 600; color: #3E3C38; margin: 0; text-align: center; }
+.help-list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.help-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; background: #FFF; border: 1.5px solid #D5D2CA; padding: 13px 16px; border-radius: 14px; }
+.help-btn span:last-child { font-size: 13px; font-weight: 500; color: var(--muted); }
+.foot { flex: 0 0 auto; padding: 2px 16px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.phone.is-still .foot { display: none; }
+.pager { height: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.money { margin: 4px 0 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; text-align: center; color: var(--ink); }
+.dot { width: 8px; height: 8px; padding: 0; border-radius: 99px; border: 0; background: #D7D0C2; transition: width .22s ease, background-color .2s ease; }
+.dot:hover { background: #B8B0A0; } .dot[aria-current="step"] { width: 22px; background: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<main class="phone" id="phone" aria-label="Worry Bird wireframe">
+  <div class="viewport" id="viewport">
+    <section class="screen s1 active" data-screen="1" aria-label="Screen 1: Empty bird">
+      <div class="top-row"></div>
+      <div class="bird-wrap" data-bird="empty"></div>
+      <form class="flick-form" id="form1">
+        <input id="in1" type="text" maxlength="28" placeholder="3 words…" aria-label="type 3 words">
+        <button type="submit" class="btn-primary">flick</button>
+      </form>
+    </section>
+
+    <section class="screen s2" data-screen="2" aria-label="Screen 2: Flick and gulp" inert aria-hidden="true">
+      <div class="top-row"><span class="counter" id="counter" aria-live="polite">12</span></div>
+      <div class="bird-wrap" data-bird="gulp" id="gulpWrap">
+        <div class="scrap-fly" id="scrapFly" aria-hidden="true">Ch.7 blanking</div>
+      </div>
+      <form class="flick-form" id="form2">
+        <input id="in2" type="text" maxlength="28" placeholder="3 words…" aria-label="flick another worry">
+        <button type="submit" class="btn-primary">flick</button>
+      </form>
+    </section>
+
+    <section class="screen s3" data-screen="3" aria-label="Screen 3: Worry Time" inert aria-hidden="true">
+      <div class="stage" id="stage">
+        <div class="stage-rod" aria-hidden="true"></div>
+        <div class="curtain left" aria-hidden="true"></div>
+        <div class="curtain right" aria-hidden="true"></div>
+        <div class="stage-floor" aria-hidden="true"></div>
+        <div class="bird-wrap" data-bird="full" style="position:relative;z-index:2"></div>
+      </div>
+      <p class="label" id="nestLabel">nest full · 13</p>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btnOpen">open</button>
+        <button type="button" id="btnLater">later</button>
+      </div>
+      <p class="snooze-note" id="snoozeNote" aria-live="polite"></p>
+    </section>
+
+    <section class="screen s4" data-screen="4" aria-label="Screen 4: Cough-up into 2 eggs" inert aria-hidden="true">
+      <p class="money" aria-live="polite">13 became 2</p>
+      <button type="button" class="bird-btn" id="coughBirdBtn" aria-label="replay cough-up">
+        <span class="bird-wrap" data-bird="full" data-size="sm" id="coughBirdWrap"></span>
+      </button>
+      <div class="cough-arena" id="coughArena">
+        <div class="eggs-stack">
+          <div class="egg-item hidden" data-egg-wrap="0">
+            <button type="button" class="egg-pick" data-egg="0"><span class="egg-label"></span></button>
+            <button type="button" class="egg-edit" data-edit="0" aria-label="rename first egg"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L5 13H3v-2l8.5-8.5z"/></svg></button>
+          </div>
+          <div class="egg-item hidden" data-egg-wrap="1">
+            <button type="button" class="egg-pick" data-egg="1"><span class="egg-label"></span></button>
+            <button type="button" class="egg-edit" data-edit="1" aria-label="rename second egg"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L5 13H3v-2l8.5-8.5z"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen s5" data-screen="5" aria-label="Screen 5: One move tomorrow" inert aria-hidden="true">
+      <div class="move-card" id="dropCard">
+        <p class="label">one move tomorrow</p>
+        <button type="button" class="egg-pill" id="activeEgg" draggable="true" aria-label="selected egg, tap or drag to swap"></button>
+        <input class="move-input" id="moveInput" type="text" value="7:15 one past-year Q" aria-label="one move tomorrow">
+      </div>
+      <div class="nest-zone">
+        <button type="button" class="egg-pill rolled" id="nestedEgg" draggable="true" aria-label="parked egg in nest, tap or drag to pick"></button>
+        <svg class="nest-svg" viewBox="0 0 244 84" aria-hidden="true">
+          <path d="M18 18 Q122 52 226 18 Q216 74 122 76 Q28 74 18 18 Z" fill="#DFD4BE" stroke="#1F1E1B" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M36 32 Q122 60 208 32 M48 48 Q122 70 196 48 M76 30 L58 58 M168 30 L186 58 M112 46 L132 62" fill="none" stroke="#8C7E65" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="screen s6" data-screen="6" aria-label="Screen 6: Next day payoff" inert aria-hidden="true">
+      <p class="label" id="s6Label">next day · did it happen?</p>
+      <div class="crack-stage">
+        <button type="button" class="crack-egg" id="crackEgg" aria-label="mark parked worry as didn't happen">
+          <svg class="crack-svg" viewBox="0 0 236 112" aria-hidden="true">
+            <path class="shell-whole" d="M14 58 C14 24 62 6 118 6 C174 6 222 24 222 58 C222 90 174 106 118 106 C62 106 14 90 14 58 Z" fill="#FDF3CE" stroke="#1F1E1B" stroke-width="2.2"/>
+            <path class="shell-top" d="M14 58 C14 24 62 6 118 6 C174 6 222 24 222 58 L194 48 L168 62 L140 46 L112 63 L84 47 L56 61 L32 49 Z" fill="#FDF3CE" stroke="#1F1E1B" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="shell-bot" d="M14 58 L32 49 L56 61 L84 47 L112 63 L140 46 L168 62 L194 48 L222 58 C222 90 174 106 118 106 C62 106 14 90 14 58 Z" fill="#FDF3CE" stroke="#1F1E1B" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <span class="egg-text" id="crackEggText"></span>
+        </button>
+        <div class="btn-row" id="hatchRow">
+          <button type="button" class="btn-primary" id="btnDidnt">no</button>
+          <button type="button" id="btnHappened">yes</button>
+          <button type="button" id="btnOpenStill">not yet</button>
+        </div>
+        <div class="tally-card" id="tallyCard" aria-live="polite">
+          <p class="tally-big">9 of 11 never hatched</p>
+        </div>
+      </div>
+      <div class="bird-wrap" data-bird="empty" id="payoffBirdWrap"></div>
+    </section>
+
+    <section class="screen s7" data-screen="7" aria-label="Talk to a person now" inert aria-hidden="true">
+      <div class="s7-top"><button type="button" class="tiny-link" id="backFromSafety">← back</button></div>
+      <div class="bird-wrap" data-bird="still" data-size="sm"></div>
+      <p class="still-copy">someone is here right now</p>
+      <div class="help-list">
+        <a class="btn help-btn" href="tel:1767"><span>SOS 1767</span><span>24/7 call</span></a>
+        <a class="btn help-btn" href="https://wa.me/6591511767" target="_blank" rel="noopener"><span>SOS CareText</span><span>WhatsApp 9151 1767</span></a>
+        <a class="btn help-btn" href="tel:1771"><span>mindline 1771</span><span>24/7 call</span></a>
+        <a class="btn help-btn" href="tel:995"><span>995</span><span>emergency</span></a>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <nav class="pager" id="pager" aria-label="Wireframe screens"></nav>
+    <button type="button" class="tiny-link" id="openSafety">talk to a person now</button>
+  </footer>
+</main>
+
+<template id="bird-tpl">
+  <svg class="bird" viewBox="0 0 200 180" role="img" aria-label="Worry Bird">
+    <ellipse class="b-shadow" cx="100" cy="160" rx="30" ry="5" fill="#E6DFD2"/>
+    <g class="b-leg-l" stroke="#1F1E1B" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M91 139 L89 157 M89 157 L82 160 M89 157 L95 160"/></g>
+    <g class="b-leg-r" stroke="#1F1E1B" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M111 139 L113 157 M113 157 L107 160 M113 157 L120 160"/></g>
+    <g class="b-body">
+      <path class="b-tuft" d="M96 58 Q90 39 81 44 M101 57 Q107 37 116 43" fill="none" stroke="#1F1E1B" stroke-width="2.6" stroke-linecap="round"/>
+      <path class="b-tail" d="M58 108 L40 99 L46 116 Z" fill="#E2DAC9" stroke="#1F1E1B" stroke-width="2.4" stroke-linejoin="round"/>
+      <ellipse class="b-torso" cx="100" cy="100" rx="44" ry="42" fill="#EFE9DC" stroke="#1F1E1B" stroke-width="2.6"/>
+      <ellipse class="b-belly" cx="102" cy="116" rx="25" ry="19" fill="#F9F4E8"/>
+      <path class="b-wing" d="M62 96 Q48 115 67 126 Q81 121 77 101 Z" fill="#E2DAC9" stroke="#1F1E1B" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle class="b-cheek" cx="81" cy="90" r="4.5" fill="#F2B705" opacity=".5"/>
+      <path class="b-sweat" d="M68 65 Q64 72 68 75 Q72 72 68 65 Z" fill="#FDF3CE" stroke="#1F1E1B" stroke-width="1.8" stroke-linejoin="round"/>
+      <g class="b-brows" fill="none" stroke="#1F1E1B" stroke-width="2.1" stroke-linecap="round"><path d="M84 67 L94 64"/><path d="M114 64 L124 67"/></g>
+      <g class="b-eyes-open">
+        <circle cx="91" cy="79" r="8.5" fill="#FFF" stroke="#1F1E1B" stroke-width="2.3"/>
+        <circle cx="116" cy="79" r="8.5" fill="#FFF" stroke="#1F1E1B" stroke-width="2.3"/>
+        <circle cx="93.2" cy="79" r="3.9" fill="#1F1E1B"/><circle cx="118.2" cy="79" r="3.9" fill="#1F1E1B"/>
+        <circle cx="94.7" cy="77.3" r="1.4" fill="#FFF"/><circle cx="119.7" cy="77.3" r="1.4" fill="#FFF"/>
+      </g>
+      <g class="b-eyes-cough" fill="none" stroke="#1F1E1B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M84 74 L95 79 L84 84"/><path d="M123 74 L112 79 L123 84"/></g>
+      <g class="b-eyes-happy" fill="none" stroke="#1F1E1B" stroke-width="2.6" stroke-linecap="round"><path d="M84 80 Q91 71 98 80"/><path d="M109 80 Q116 71 123 80"/></g>
+      <g class="b-eyes-still" fill="none" stroke="#57544E" stroke-width="2.4" stroke-linecap="round"><path d="M84 79 Q91 84 98 79"/><path d="M109 79 Q116 84 123 79"/></g>
+      <path class="b-beak-top" d="M104 83 L129 88 L104 91 Z" fill="#F2B705" stroke="#1F1E1B" stroke-width="2.3" stroke-linejoin="round"/>
+      <path class="b-beak-bot" d="M104 91 L124 94 L104 98 Z" fill="#E3AA00" stroke="#1F1E1B" stroke-width="2.3" stroke-linejoin="round"/>
+      <g class="b-puff" stroke="#1F1E1B" stroke-width="2" stroke-linecap="round"><path d="M135 84 L144 80 M136 91 L147 92 M134 98 L142 103"/></g>
+    </g>
+  </svg>
+</template>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tpl = $('#bird-tpl'), phone = $('#phone'), screens = $$('.screen'), pager = $('#pager');
+
+  $$('[data-bird]').forEach(slot => {
+    const svg = tpl.content.firstElementChild.cloneNode(true);
+    svg.classList.add('pose-' + slot.dataset.bird);
+    if (slot.dataset.size === 'sm') svg.classList.add('sm');
+    slot.prepend(svg);
+  });
+
+  let cur = 1, prevScreen = 1, count = 12, gulpedOnce = false, picked = 1, cracked = false, timers = [];
+  const eggs = ['letting mum down ×8', 'Ch.7 organic ×5'];
+  const scraps = [
+    ['mum sighing',-102,18,-6,0],['let her down',8,4,4,0],['4am panic',104,22,-4,0],
+    ['prelims tmr',-74,58,4,0],['rank pts',26,48,-5,0],['too slow',106,62,6,0],
+    ['disappointing her',-46,96,-3,0],['blanking',78,98,5,0],
+    ['Ch.7',-98,160,-6,1],['H2 chem',-16,150,4,1],['reagents',82,158,-5,1],
+    ['mechanisms',-56,198,3,1],['paper 2',58,196,-4,1]
+  ];
+  const later = (fn, ms) => timers.push(setTimeout(fn, reduced ? 0 : ms));
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+  for (let i = 1; i <= 6; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', `Screen ${i}`);
+    b.addEventListener('click', e => { e.stopPropagation(); go(i); });
+    pager.appendChild(b);
+  }
+
+  function syncLabels() {
+    $$('[data-egg]').forEach(el => { const s = $('.egg-label', el); if (s) s.textContent = eggs[+el.dataset.egg]; });
+    $('#activeEgg').textContent = eggs[picked];
+    $('#nestedEgg').textContent = eggs[1 - picked]; $('#crackEggText').textContent = 'blank out in the paper';
+    $('#nestLabel').textContent = `nest full · ${Math.max(13, count)}`;
+  }
+  function runGulp(word, bumpCount) {
+    const fly = $('#scrapFly'), bird = $('#gulpWrap .bird'), cnt = $('#counter');
+    if (word) fly.textContent = word;
+    fly.classList.remove('go'); bird.classList.remove('is-gulping'); cnt.classList.remove('bump');
+    void fly.offsetWidth; fly.classList.add('go');
+    later(() => {
+      if (bumpCount) count++;
+      bird.classList.add('is-gulping'); cnt.textContent = count; cnt.classList.add('bump');
+      later(() => cnt.classList.remove('bump'), 280);
+    }, 360);
+  }
+  function runCough() {
+    const arena = $('#coughArena'), bird = $('#coughBirdWrap .bird'), eggEls = $$('[data-egg-wrap]', arena);
+    $$('.scrap-dot', arena).forEach(n => n.remove());
+    eggEls.forEach(e => e.classList.add('hidden'));
+    if (reduced) { bird.classList.remove('pose-full', 'is-coughing'); bird.classList.add('pose-empty'); eggEls.forEach(e => e.classList.remove('hidden')); return; }
+    bird.classList.remove('pose-empty', 'is-coughing'); bird.classList.add('pose-full');
+    void bird.offsetWidth; bird.classList.add('is-coughing');
+    const nodes = scraps.map(([text, x, y, rot, group]) => {
+      const d = document.createElement('span'); d.className = 'scrap-dot'; d.textContent = text; arena.appendChild(d);
+      return { d, x, y, rot, group };
+    });
+    later(() => nodes.forEach(({ d, x, y, rot }) => { d.style.opacity = '1'; d.style.transform = `translate(calc(-50% + ${x}px), ${y}px) rotate(${rot}deg) scale(1)`; }), 140);
+    later(() => { bird.classList.remove('pose-full', 'is-coughing'); bird.classList.add('pose-empty'); }, 580);
+    later(() => nodes.forEach(({ d, group }) => { d.style.transform = `translate(-50%, ${group === 0 ? 74 : 192}px) scale(.28)`; d.style.opacity = '0'; }), 1020);
+    later(() => { eggEls.forEach(e => e.classList.remove('hidden')); nodes.forEach(({ d }) => d.remove()); }, 1340);
+  }
+  function setCracked(state) {
+    cracked = state;
+    $('#crackEgg').classList.toggle('cracked', state); $('#tallyCard').classList.toggle('show', state);
+    $('#hatchRow').style.display = state ? 'none' : ''; $('#s6Label').style.visibility = state ? 'hidden' : 'visible';
+    const bird = $('#payoffBirdWrap .bird');
+    bird.classList.toggle('pose-proud', state); bird.classList.toggle('pose-empty', !state);
+  }
+  function swapEggs() {
+    picked = 1 - picked; syncLabels();
+    const ne = $('#nestedEgg'); ne.classList.remove('rolling'); void ne.offsetWidth; ne.classList.add('rolling');
+  }
+  function go(n, opts = {}) {
+    clearTimers();
+    if (cur !== 7 && n === 7) prevScreen = cur;
+    cur = n; phone.classList.toggle('is-still', n === 7);
+    screens.forEach(s => { const a = +s.dataset.screen === n; s.classList.toggle('active', a); s.inert = !a; s.setAttribute('aria-hidden', String(!a)); });
+    $$('.dot', pager).forEach((d, i) => d.setAttribute('aria-current', i + 1 === n ? 'step' : 'false'));
+    syncLabels();
+    if (n === 2) { const bump = !gulpedOnce; gulpedOnce = true; runGulp(opts.word || 'Ch.7 blanking', bump); }
+    if (n === 3) { const st = $('#stage'); st.classList.remove('open','snoozed'); $('#snoozeNote').textContent = ''; later(() => st.classList.add('open'), 140); }
+    if (n === 4) runCough();
+    if (n === 5) { const ne = $('#nestedEgg'); ne.classList.remove('rolling'); void ne.offsetWidth; ne.classList.add('rolling'); }
+    if (n === 6) setCracked(false);
+  }
+
+  $('#form1').addEventListener('submit', e => { e.preventDefault(); const w = $('#in1').value.trim() || 'Ch.7 blanking'; $('#in1').value = ''; go(2, { word: w }); });
+  $('#form2').addEventListener('submit', e => { e.preventDefault(); const w = $('#in2').value.trim() || 'prelims tmr'; $('#in2').value = ''; runGulp(w, true); });
+  $('#openSafety').addEventListener('click', e => { e.stopPropagation(); go(7); });
+  $('#backFromSafety').addEventListener('click', e => { e.stopPropagation(); go(prevScreen); });
+  $('#btnOpen').addEventListener('click', e => { e.stopPropagation(); go(4); });
+  $('#btnLater').addEventListener('click', e => { e.stopPropagation(); $('#stage').classList.remove('open'); $('#stage').classList.add('snoozed'); $('#snoozeNote').textContent = '9:15 pm'; });
+  $('#coughBirdBtn').addEventListener('click', e => { e.stopPropagation(); runCough(); });
+
+  $$('[data-egg]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); picked = +btn.dataset.egg; go(5); }));
+  $$('.egg-edit').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const i = +btn.dataset.edit, wrap = btn.closest('.egg-item'), pickBtn = $('.egg-pick', wrap);
+    if ($('.egg-input', wrap)) return;
+    const inp = document.createElement('input');
+    inp.className = 'egg-input'; inp.value = eggs[i]; inp.setAttribute('aria-label', 'rename egg');
+    pickBtn.hidden = true; btn.hidden = true; wrap.prepend(inp); inp.focus(); inp.select();
+    const commit = () => { eggs[i] = inp.value.trim() || eggs[i]; inp.remove(); pickBtn.hidden = false; btn.hidden = false; syncLabels(); pickBtn.focus(); };
+    inp.addEventListener('blur', commit);
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Escape') { inp.value = eggs[i]; inp.blur(); } else if (ev.key === 'Enter') inp.blur(); });
+  }));
+
+  ['activeEgg', 'nestedEgg'].forEach(id => {
+    const el = $('#' + id);
+    el.addEventListener('click', e => { e.stopPropagation(); swapEggs(); });
+    el.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', id));
+  });
+  const dropCard = $('#dropCard');
+  dropCard.addEventListener('dragover', e => { e.preventDefault(); dropCard.classList.add('drop-over'); });
+  dropCard.addEventListener('dragleave', () => dropCard.classList.remove('drop-over'));
+  dropCard.addEventListener('drop', e => { e.preventDefault(); dropCard.classList.remove('drop-over'); if (e.dataTransfer.getData('text/plain') === 'nestedEgg') swapEggs(); });
+
+  const triggerCrack = e => { if (e) e.stopPropagation(); if (!cracked) setCracked(true); };
+  $('#btnDidnt').addEventListener('click', triggerCrack);
+  $('#crackEgg').addEventListener('click', triggerCrack);
+
+  $('#viewport').addEventListener('click', e => {
+    if (e.target.closest('button, a, input')) return;
+    if (cur >= 1 && cur < 6) go(cur + 1); else if (cur === 6 && !cracked) setCracked(true);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
+    if (e.key === 'ArrowRight') { if (cur >= 1 && cur < 6) go(cur + 1); else if (cur === 6 && !cracked) setCracked(true); }
+    else if (e.key === 'ArrowLeft') { if (cur === 7) go(prevScreen); else if (cur > 1) go(cur - 1); }
+    else if (e.key === 'Escape' && cur === 7) go(prevScreen);
+  });
+
+  go(1);
+})();
+</script>
+</body>
+</html>
